@@ -49,6 +49,7 @@ def test_prepare_features(sample_data: pd.DataFrame) -> None:
     assert "Type_M" in X.columns
     assert len(X) == len(y)
 
+
 def test_prepare_machine_input() -> None:
     """Check that machine inputs are encoded in the correct column order."""
     machine_data = pd.DataFrame([{
