@@ -102,3 +102,29 @@ def prepare_features(
     y = data["Machine failure"].copy()
 
     return X, y
+
+
+def prepare_machine_input(
+    machine_data: pd.DataFrame,
+    feature_columns: pd.Index,
+) -> pd.DataFrame:
+    """Validate and prepare user-entered machine measurements for prediction.
+
+    Args:
+        machine_data: DataFrame containing one machine's measurements.
+        feature_columns: Feature columns used during model training.
+
+    Returns:
+        A DataFrame with the correct features and column order.
+    """
+    validate_data(machine_data.assign(**{"Machine failure": 0}))
+
+    machine_features, _ = prepare_features(
+        machine_data.assign(**{"Machine failure": 0})
+    )
+
+    return machine_features.reindex(
+        columns=feature_columns,
+        fill_value=0,
+    )
+

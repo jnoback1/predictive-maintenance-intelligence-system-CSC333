@@ -1,108 +1,296 @@
-
 # Predictive Maintenance Intelligence System
 
-For my final project, I plan to create a Python application that explores machine sensor data and attempts to predict machine failures. I will be using the public [UCI AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset), which contains 10,000 synthetic machine records. The main goal is to let users explore different measurements, look for potential patterns associated with machine failures, and see how well a machine learning model can predict them. This project is intended for educational purposes and is not intended to be used for real maintenance/safety decisions.
+## Project Overview
 
-## Technical Description
+For my CSC333 Advanced Programming in Python final project, I developed a Python application that explores machine sensor data and attempts to predict potential equipment failures using machine learning.
 
-This section explains how I currently plan to organize and build the project. Some details may change as I work through the course of the project.
+For this project, I used the [UCI AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset), which contains 10,000 synthetic machine records. The dataset includes measurements such as air temperature, process temperature, rotational speed, torque, and tool wear, along with information about whether a machine failure occurred.
 
-### Third Party Libraries and Dependencies
+The main goal of this project was to build an application that allows users to explore different machine measurements, identify potential patterns associated with machine failures, and see how well a machine learning model can predict them.
 
-I plan to use a plethora of highly known Python libraries throughout the project. Each one will serve a different purpose, from working with the dataset, to training the model and displaying the results.
+I decided to work on predictive maintenance because of my previous experience with industrial equipment and predictive maintenance during my internship. I thought this would be a good opportunity to apply some of the Python concepts we've learned throughout the semester to something I'm genuinely interested in.
 
-| Library / Tool | Purpose in the Project |
+The application uses a Jupyter Notebook as its main interface, along with several Python libraries for handling data, training a machine learning model, and displaying interactive results.
+
+**Note:** This project is intended for educational purposes only. The dataset is synthetic, and the predictions should not be used for actual maintenance or safety decisions.
+
+## Third-Party Libraries and Dependencies
+
+I used several Python libraries throughout this project. Each one serves a different purpose, from working with the dataset to training the machine learning model and displaying the results.
+
+| Library / Tool | Purpose |
 | --- | --- |
-| **pandas** | Load the CSV dataset, check for missing or invalid values, filter measurements, and organize the data. |
-| **NumPy** | Work with numerical data and arrays when preparing and analyzing the machine measurements. |
-| **scikit-learn** | Split the data into training and testing sets, train the Random Forest classifier, make predictions, and evaluate the model using precision, recall, F1-score, and a confusion matrix. |
-| **Plotly** | Create interactive charts to explore sensor measurements, failure rates, feature importance, and model performance. |
-| **ipywidgets** | Add dropdowns and sliders so users can select measurements and change filters in the notebook. |
-| **pytest** | Test important parts of the project, including data validation, feature preparation, and model functions. |
-| **pdoc** | Generate documentation for the Python modules using their docstrings. |
+| **pandas** | Loads the dataset, validates the data, and prepares the machine measurements for analysis. |
+| **NumPy** | Supports numerical operations used throughout the project. |
+| **scikit-learn** | Trains the Random Forest model, generates predictions, and evaluates model performance. |
+| **Plotly** | Creates interactive charts for exploring machine measurements, failure rates, feature importance, and model performance. |
+| **ipywidgets** | Adds dropdown menus, input fields, and buttons so users can interact with the application. |
+| **pytest** | Tests important functions throughout the project to make sure they work correctly. |
+| **pdoc** | Generates documentation for the Python modules using their docstrings. |
+| **uv** | Manages the project's Python environment and dependencies. |
 
-I plan to use a **Jupyter Notebook** as the main interface for the application. The project will be stored on **GitHub** so I can keep track of the files and any changes I make. I originally intended on using Google Colab, but I have changed my mind.
+I used Python 3.12 for development and organized the project into multiple Python files instead of putting everything inside one notebook.
 
-### Code Structure
+## Code Structure
 
-I plan to use a **procedural/functional programming approach** for this project. Rather than putting all of the code into one notebook, I want to separate the main parts of the program into smaller Python modules. This should make the code easier to follow, troubleshoot, and test.
+I decided to use a procedural/functional programming approach for this project. Rather than writing all the code inside the Jupyter Notebook, I separated the different parts of the application into smaller Python modules.
 
-I also plan to use a modified **Test Driven Development** approach when building the project. For functions where I already know what the expected results should be, I will try to write tests before implementing them. This will mainly apply to data validation and feature preparation. For the machine learning model and interactive visualizations, I will use a more flexible approach since those parts will require experimentation and adjustments as I go. This will also be good practice for my development skills.
+I felt this was a better approach because it made the code easier to organize, troubleshoot, and test. It also allowed me to work on individual parts of the project without having to constantly make changes to the entire application.
 
-The planned project structure is:
+The project is organized as follows:
 
 ```text
-predictive-maintenance-intelligence-system/
+predictive-maintenance-intelligence-system-CSC333/
 ├── README.md
 ├── PredictiveMaintenance.drawio.png
 ├── predictive_maintenance.ipynb
 ├── data_loader.py
 ├── model.py
 ├── visualizations.py
-├── data/
-│   └── ai4i2020.csv
-├── tests/
-│   ├── test_data_loader.py
-│   └── test_model.py
-└── requirements.txt
+├── ai4i2020.csv
+├── pyproject.toml
+├── uv.lock
+├── .gitignore
+└── tests/
+    ├── test_data_loader.py
+    ├── test_model.py
+    └── test_visualizations.py
 ```
 
-Most of these files have not been created yet. This is the structure I intend on following as I begin working on the project, although I may make changes if needed.
+### Main Notebook (`predictive_maintenance.ipynb`)
 
-**Main Notebook (`predictive_maintenance.ipynb`):**
+The Jupyter Notebook serves as the main interface for the application. It brings together the different Python modules, runs the analysis, and displays the results.
 
-This will be where users interact with the app. The notebook will bring together the different Python modules, run the analysis, and show the results. I also plan on including dropdowns and sliders so users can choose which measurements they want to look at and adjust the charts.
+I organized the notebook into four main sections:
 
-**Data Module (`data_loader.py`):**
+1. **Data Loading and Preparation:** Loads the dataset, validates the records, and prepares the measurements for machine learning.
+2. **Machine Failure Prediction and Evaluation:** Trains the Random Forest model, generates predictions, and evaluates how well the model performs.
+3. **Interactive Data Visualization:** Displays interactive Plotly charts and allows users to explore different measurements using dropdown menus.
+4. **Machine Failure Prediction Tool:** Allows users to enter machine measurements and receive a prediction from the trained model.
 
-This module will handle loading the dataset and getting it ready for analysis. I plan to include the following functions:
+### Data Module (`data_loader.py`)
 
-- `load_dataset()` - Reads the machine data from the CSV file.
-- `validate_data()` - Checks for missing or invalid values, such as negative tool wear or unrecognized product types.
-- `prepare_features()` - Separates the failure target from the input features, handles the product type variable, and removes the five failure mode columns (TWF, HDF, PWF, OSF, RNF) from the model inputs to avoid target leakage.
+This module handles loading the dataset and preparing the data for the machine learning model.
 
-**Model Module (`model.py`):**
+The main functions include:
 
-This module will focus on training the machine learning model and checking how well it performs. I plan to use a Random Forest classifier from scikit-learn. The main functions will include:
+- `load_dataset()` - Reads the AI4I dataset from a CSV file.
+- `validate_data()` - Checks for missing values, missing columns, invalid measurements, and other issues with the dataset.
+- `prepare_features()` - Selects the measurements used for prediction, converts product types into numerical features, and separates the input features from the failure labels.
+- `prepare_machine_input()` - Validates measurements entered by the user and prepares them in the same format used during model training.
 
-- `train_model()` - Splits the data into training and testing sets while keeping the proportion of failures similar in both sets. It will then train the Random Forest classifier using `class_weight="balanced"` since machine failures are relatively uncommon in the dataset.
-- `evaluate_model()` - Evaluates the model using testing data and calculates precision, recall, F1 score, and a confusion matrix.
-- `get_feature_importance()` - Finds which measurements had the greatest influence on the model's predictions.
+One important decision I made was to exclude the five failure-mode columns (TWF, HDF, PWF, OSF, and RNF) from the model inputs. These columns indicate specific types of machine failures, so including them could introduce target leakage and make the model's performance appear better than it actually is.
 
-**Visualization Module (`visualizations.py`):**
+### Model Module (`model.py`)
 
-This module will handle the charts and visualizations. I plan to use Plotly to make the results interactive instead of just displaying static graphs. Users will be able to compare machine measurements, look at failure rates across different ranges, and explore the model's results.
+This module handles training the machine learning model, making predictions, and evaluating the results.
 
-Some of the functions I plan to include are:
+I chose to use a Random Forest classifier from scikit-learn because it works well with numerical data, can handle relationships between multiple measurements, and is relatively straightforward to implement.
 
-- `plot_sensor_distribution()` - Displays the distribution of selected machine measurements.
-- `plot_failure_rates()` - Shows how failure rates differ across ranges of sensor measurements.
-- `plot_feature_importance()` - Displays which features were most important to the Random Forest model.
-- `plot_confusion_matrix()` - Shows how well the model classified machines that failed and those that did not.
+The main functions include:
 
-**Tests (`tests/`):**
+- `train_model()` - Splits the dataset into training and testing sets and trains the Random Forest classifier.
+- `evaluate_model()` - Calculates accuracy, precision, recall, F1 score, and a confusion matrix.
+- `get_feature_importance()` - Determines which input features were most important to the model's predictions.
 
-I plan to create unit tests using pytest and follow a modified TDD approach during development. For functions like `validate_data()` and `prepare_features()`, I will write tests first to define how they should handle different inputs. For example, I could write a test that checks whether negative tool wear values are detected or whether the failure mode columns are correctly excluded from the model inputs. After writing these tests, I will implement the functions, run the tests, and make any necessary changes until they pass.
+I used an 80/20 training and testing split, meaning 80% of the dataset is used to train the model while the remaining 20% is used to evaluate its performance.
 
-For `model.py`, I will test things like whether the model produces predictions and whether the evaluation functions return the expected metrics. However, I will not require the model to achieve an exact accuracy or F1 score since those results may change as I experiment with the dataset and model settings.
+I also used stratification when splitting the data so that the proportion of machine failures stays relatively similar between the training and testing sets.
 
-I will also test the visualization functions where possible, but I plan to check the interactive charts manually to make sure they display correctly and respond to user input. Overall, this approach should help me catch problems early without making the development process too restrictive.
+The Random Forest model uses 100 decision trees, `random_state=42` for reproducibility, and `class_weight="balanced"` because machine failures are relatively uncommon in the dataset.
 
-**How the Data Flows:**
+Since the dataset contains significantly more normal operating records than failure records, I decided to evaluate the model using several different metrics instead of relying on accuracy alone.
 
-The process will start when the notebook uses `data_loader.py` to load the UCI dataset. After checking the records and preparing the features, the cleaned data will be passed to `model.py`, where the Random Forest classifier will be trained and evaluated.
+### Visualization Module (`visualizations.py`)
 
-The cleaned sensor data and model results will then be used by `visualizations.py` to create the different charts. Through the notebook, users will be able to change dropdowns and sliders to explore the measurements and see updated visualizations. The model will also be tested on data that was not used during training so I can get a better idea of how well it performs on unseen records.
+This module handles the interactive charts and visualizations throughout the application.
 
-### Architecture Diagram
+I used Plotly because it allows users to interact with the charts rather than simply viewing static images. Users can hover over different parts of the graphs to examine values and better understand the results.
 
-The diagram below shows how I currently plan for the different parts of the application to work together. It includes the dataset, Python modules, machine learning model, notebook interface, and how users will interact with the results.
+The four main visualization functions include:
 
-![Architecture Diagram](PredictiveMaintenance.drawio.png)
+- `plot_sensor_distribution()` - Displays the distribution of a selected machine measurement.
+- `plot_failure_rates()` - Shows how machine failure rates differ across ranges of a selected measurement.
+- `plot_feature_importance()` - Displays which measurements were most important to the Random Forest model.
+- `plot_confusion_matrix()` - Shows how many machine records were classified correctly and incorrectly.
 
-# Note:
-This diagram was built through the use of (app.diagrams.net)
+I also used ipywidgets to create an interactive dashboard in the notebook. Users can select different measurements, switch between chart types, and filter the records by product type.
 
-# AI Disclosure:
+This allows users to explore the dataset without having to manually change the Python code.
 
-AI was used to clean up, explain, and improve upon the README.md file. All other work was done individually.
+### Machine Failure Prediction Tool
+
+In addition to the visualizations, I created a tool that allows users to enter their own machine operating measurements and generate a prediction using the trained Random Forest model.
+
+Users can enter the following information:
+
+- Product type (L, M, or H)
+- Air temperature (K)
+- Process temperature (K)
+- Rotational speed (rpm)
+- Torque (Nm)
+- Tool wear (min)
+
+After entering the measurements, users can click **Predict Machine Failure** to generate a prediction.
+
+The application displays whether the model predicts normal operation or a potential machine failure, along with the model's estimated failure probability.
+
+Before generating a prediction, the application validates the entered measurements and prepares them using the same feature structure as the training data.
+
+It is important to note that these results are estimates generated by the machine learning model, not guaranteed predictions of actual equipment failures.
+
+## Testing
+
+Throughout development, I used pytest to test several important parts of the project.
+
+I followed a modified Test-Driven Development approach where practical. For some functions, especially those involving data validation and preparation, I used tests with known expected results to verify that the code behaved correctly.
+
+For other parts of the project, such as the machine learning model and interactive visualizations, I used tests alongside manual testing to check the results.
+
+The project currently contains **11 passing unit tests** covering:
+
+- Data validation and feature preparation.
+- Random Forest training and evaluation.
+- Feature importance calculations.
+- Plotly visualization functions.
+- Validation and preparation of user-entered machine measurements.
+
+For example, one of the tests checks whether the evaluation function calculates the correct classification metrics using a small dataset with known predictions.
+
+Another test checks whether a user-entered machine's product type is encoded correctly and whether the input columns are arranged in the correct order.
+
+I also tested the interactive notebook manually to make sure the dropdown menus, charts, and machine prediction tool worked as expected.
+
+While these tests don't cover every possible situation, they helped me catch errors and verify that the main parts of the application were functioning correctly.
+
+## Installation and Setup
+
+### Requirements
+
+Before running the application, make sure you have the following installed:
+
+- Python 3.12 or newer.
+- [uv](https://docs.astral.sh/uv/).
+- Visual Studio Code with the Python and Jupyter extensions, or another environment capable of running Jupyter Notebooks.
+
+### 1. Download the Repository
+
+Clone the GitHub repository using the following command:
+
+```powershell
+git clone https://github.com/jnoback1/predictive-maintenance-intelligence-system-CSC333.git
+```
+
+Then navigate into the project directory:
+
+```powershell
+cd predictive-maintenance-intelligence-system-CSC333
+```
+
+### 2. Install Dependencies
+
+Run the following command from the main project directory:
+
+```powershell
+uv sync
+```
+
+This creates the project's virtual environment and installs the dependencies using `pyproject.toml` and `uv.lock`.
+
+### 3. Open the Jupyter Notebook
+
+Open the project folder in Visual Studio Code.
+
+Next, open `predictive_maintenance.ipynb` and select the Python kernel associated with the project's `.venv` environment.
+
+Once the correct kernel is selected, use **Run All** to execute the notebook.
+
+The notebook will load and prepare the dataset, train the Random Forest model, display the evaluation results, and initialize the interactive visualizations and prediction tool.
+
+## How to Use the Application
+
+Once the notebook has finished running, users can interact with the different features of the application.
+
+### Interactive Data Visualization
+
+In the visualization section, users can select a measurement from the **Sensor** dropdown menu.
+
+The **Chart** dropdown allows users to switch between a sensor distribution chart and a machine failure-rate chart.
+
+The **Product Type** dropdown allows users to display records from all product types or filter by L, M, or H.
+
+The charts update automatically when users change their selections.
+
+The notebook also displays the Random Forest feature importance chart and confusion matrix.
+
+### Machine Failure Prediction
+
+In the Machine Failure Prediction Tool section, users can enter different machine operating conditions using the provided input fields.
+
+After entering the measurements, click **Predict Machine Failure**.
+
+The application will display the predicted machine condition and estimated failure probability.
+
+Users can change the measurements and generate additional predictions to see how the model responds to different operating conditions.
+
+## Running Unit Tests
+
+To run the unit tests, open a terminal in the project's main directory and enter:
+
+```powershell
+uv run python -m pytest -q
+```
+
+Pytest will automatically discover and run the tests located in the `tests` folder.
+
+At the time of writing, all 11 unit tests are passing.
+
+## Generating Documentation
+
+I included docstrings and type annotations throughout the Python modules to help document the code and make the functions easier to understand.
+
+I also used pdoc to generate documentation based on these docstrings.
+
+To generate the documentation, run:
+
+```powershell
+uv run pdoc data_loader model visualizations -o docs
+```
+
+This creates a `docs` folder containing HTML documentation for the three main Python modules.
+
+## Architecture Diagram
+
+The diagram below shows how the different parts of the application work together.
+
+The Jupyter Notebook serves as the main interface and communicates with the data processing, machine learning, and visualization modules.
+
+The dataset is loaded and validated before the input features are prepared for model training. The trained model then generates predictions and evaluation results, which are displayed through the notebook alongside the interactive visualizations.
+
+![Predictive Maintenance Intelligence System Architecture](PredictiveMaintenance.drawio.png)
+
+I created the architecture diagram using [diagrams.net](https://app.diagrams.net/).
+
+## Limitations and Future Improvements
+
+Although the application demonstrates a complete machine learning workflow, there are some limitations worth mentioning.
+
+One of the biggest limitations is that the AI4I dataset contains synthetic machine records rather than actual operating data collected from industrial equipment.
+
+Another limitation is that machine failures are relatively uncommon in the dataset. Because of this, a model could achieve high overall accuracy while still missing some actual failures. This is why I included precision, recall, F1 score, and a confusion matrix when evaluating the model.
+
+The predictions are also limited to the features available in the dataset and should not be treated as reliable predictions for actual industrial equipment.
+
+If I were to continue developing this project, I would be interested in using real machine sensor data, experimenting with additional machine learning algorithms, and possibly creating a standalone interface using Streamlit.
+
+For now, my main goal was to build an application that demonstrates data preparation, machine learning, testing, and interactive visualization while applying the Python concepts covered throughout CSC333.
+
+## AI Disclosure
+
+I used ChatGPT as a development assistance tool throughout this project. This included help with writing and improving Python code, troubleshooting errors, creating and improving unit tests, documenting functions, and better understanding certain programming concepts.
+
+I reviewed and integrated the code into my project, ran the application and tests, and worked through issues that came up during development. I also used ChatGPT to help organize and improve the writing in this README.
+
+## Dataset Reference
+
+UCI Machine Learning Repository. [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset).

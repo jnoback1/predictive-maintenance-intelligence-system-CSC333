@@ -4,7 +4,7 @@
 import pandas as pd
 import pytest
 
-from data_loader import validate_data, prepare_features
+from data_loader import load_dataset, validate_data, prepare_features, prepare_machine_input
 
 
 @pytest.fixture
@@ -48,3 +48,49 @@ def test_prepare_features(sample_data: pd.DataFrame) -> None:
     assert "Type_L" in X.columns
     assert "Type_M" in X.columns
     assert len(X) == len(y)
+
+def test_prepare_machine_input() -> None:
+    """Check that machine inputs are encoded in the correct column order."""
+    machine_data = pd.DataFrame([{
+        "Type": "M",
+        "Air temperature [K]": 298.1,
+        "Process temperature [K]": 308.6,
+        "Rotational speed [rpm]": 1500,
+        "Torque [Nm]": 42.8,
+        "Tool wear [min]": 100,
+    }])
+
+    feature_columns = pd.Index([
+        "Air temperature [K]",
+        "Process temperature [K]",
+        "Rotational speed [rpm]",
+        "Torque [Nm]",
+        "Tool wear [min]",
+        "Type_H",
+        "Type_L",
+        "Type_M",
+    ])
+
+    result = prepare_machine_input(machine_data, feature_columns)
+
+    assert result.columns.tolist() == feature_columns.tolist()
+    assert result.shape == (1, 8)
+    assert result["Type_M"].iloc[0] == 1
+    assert result["Type_L"].iloc[0] == 0
+    assert result["Type_H"].iloc[0] == 0
+    assert result["Torque [Nm]"].iloc[0] == 42.8
+
+
+def test_prepare_machine_input_invalid_data() -> None:
+    """Check that invalid machine measurements are rejected."""
+    machine_data = pd.DataFrame([{
+        "Type": "M",
+        "Air temperature [K]": 298.1,
+        "Process temperature [K]": 308.6,
+        "Rotational speed [rpm]": 1500,
+        "Torque [Nm]": -10,
+        "Tool wear [min]": 100,
+    }])
+
+    with pytest.raises(ValueError):
+        prepare_machine_input(machine_data, pd.Index(["Torque [Nm]"]))
