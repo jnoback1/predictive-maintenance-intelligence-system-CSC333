@@ -765,6 +765,7 @@ dependencies = [
     { name = "pandas" },
     { name = "plotly" },
     { name = "scikit-learn" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -782,6 +783,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "plotly", specifier = ">=7.2.0" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [package.metadata.requires-dev]

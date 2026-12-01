@@ -1,7 +1,7 @@
-
 """Train and evaluate machine failure prediction models."""
 
 import pandas as pd
+import numpy as np
 
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
@@ -48,7 +48,7 @@ def train_model(
 
 def evaluate_model(
     y_test: pd.Series,
-    predictions: pd.Series,
+    predictions: pd.Series | np.ndarray,
 ) -> dict[str, float | list[list[int]]]:
     """Evaluate the model's machine failure predictions.
 
@@ -93,3 +93,24 @@ def get_feature_importance(
     return importance.sort_values(ascending=False)
 
 
+def predict_failure(
+    model: RandomForestClassifier,
+    machine_features: pd.DataFrame,
+) -> tuple[int, float]:
+    """Predict whether a machine will fail.
+
+    Args:
+        model: Trained Random Forest classifier.
+        machine_features: Prepared machine measurements.
+
+    Returns:
+        The predicted condition and estimated failure probability.
+    """
+    prediction = int(model.predict(machine_features)[0])
+
+    failure_index = list(model.classes_).index(1)
+    probability = float(
+        model.predict_proba(machine_features)[0][failure_index]
+    )
+
+    return prediction, probability

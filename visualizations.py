@@ -1,10 +1,9 @@
-
 """Create interactive visualizations for predictive maintenance data."""
 
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-
+from scipy.ndimage import gaussian_filter1d
 
 def plot_sensor_distribution(
     data: pd.DataFrame,
@@ -38,14 +37,14 @@ def plot_failure_rates(
     data: pd.DataFrame,
     measurement: str,
 ) -> go.Figure:
-    """Plot machine failure rates across measurement ranges.
+    """Plot failure rates with a smoothed trend line.
 
     Args:
         data: DataFrame containing machine records.
         measurement: Sensor measurement to analyze.
 
     Returns:
-        An interactive Plotly bar chart.
+        An interactive Plotly chart with a SciPy trend line.
     """
     ranges = pd.cut(data[measurement], bins=10)
 
@@ -56,8 +55,25 @@ def plot_failure_rates(
     )
 
     rates.columns = ["Range", "Failure Rate", "Records"]
-    rates["Range"] = rates["Range"].astype(str)
     rates["Failure Rate"] *= 100
+
+    # Smooth failure counts and record counts separately.
+    failures = (
+        rates["Failure Rate"].to_numpy()
+        * rates["Records"].to_numpy()
+        / 100
+    )
+
+    records = rates["Records"].to_numpy(dtype=float)
+
+    smoothed_failures = gaussian_filter1d(failures, sigma=1)
+    smoothed_records = gaussian_filter1d(records, sigma=1)
+
+    smoothed_rates = (
+        smoothed_failures / smoothed_records * 100
+    )
+
+    rates["Range"] = rates["Range"].astype(str)
 
     fig = px.bar(
         rates,
@@ -67,9 +83,21 @@ def plot_failure_rates(
         title=f"Machine Failure Rate by {measurement}",
     )
 
+    # Add the smoothed trend calculated using SciPy.
+    fig.add_trace(
+        go.Scatter(
+            x=rates["Range"],
+            y=smoothed_rates,
+            mode="lines+markers",
+            name="Smoothed Trend",
+            line={"width": 3},
+        )
+    )
+
     fig.update_layout(
         xaxis_title=measurement,
         yaxis_title="Failure Rate (%)",
+        showlegend=True,
     )
 
     return fig
