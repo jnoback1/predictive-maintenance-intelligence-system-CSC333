@@ -1,10 +1,10 @@
 """Load, validate, and prepare predictive maintenance data."""
 
 from pathlib import Path
-
 import pandas as pd
 
 
+# List the sensor measurements used throughout the application.
 SENSOR_COLUMNS = [
     "Air temperature [K]",
     "Process temperature [K]",
@@ -23,6 +23,7 @@ def load_dataset(file_path: str | Path) -> pd.DataFrame:
     Returns:
         A pandas DataFrame containing the machine records.
     """
+    # Read the CSV file into a pandas DataFrame.
     return pd.read_csv(file_path)
 
 
@@ -35,6 +36,7 @@ def validate_data(data: pd.DataFrame) -> None:
     Raises:
         ValueError: If the dataset contains invalid or missing data.
     """
+    # Identify the columns required for the application.
     required_columns = ["Type", *SENSOR_COLUMNS, "Machine failure"]
 
     # Check for an empty dataset.
@@ -50,24 +52,24 @@ def validate_data(data: pd.DataFrame) -> None:
     if missing_columns:
         raise ValueError(f"Missing columns: {missing_columns}")
 
-    # Check for missing values.
+    # Check for missing values in the required columns.
     if data[required_columns].isna().any().any():
         raise ValueError("The dataset contains missing values.")
 
-    # Check that sensor measurements are numeric.
+    # Make sure all sensor measurements contain numeric values.
     for column in SENSOR_COLUMNS:
         if not pd.api.types.is_numeric_dtype(data[column]):
             raise ValueError(f"{column} must contain numeric values.")
 
-    # Check for negative sensor measurements.
+    # Reject negative sensor measurements.
     if (data[SENSOR_COLUMNS] < 0).any().any():
         raise ValueError("The dataset contains negative sensor measurements.")
 
-    # Check for valid product types.
+    # Make sure the product types are valid.
     if not data["Type"].isin(["L", "M", "H"]).all():
         raise ValueError("The dataset contains invalid product types.")
 
-    # Check for valid failure labels.
+    # Make sure the failure labels are either 0 or 1.
     if not data["Machine failure"].isin([0, 1]).all():
         raise ValueError("Machine failure must be either 0 or 1.")
 
@@ -83,15 +85,16 @@ def prepare_features(
     Returns:
         A tuple containing the input features and failure labels.
     """
+    # Select only the columns needed for model training.
+    # Failure labels and failure modes are excluded from the inputs.
     feature_columns = ["Type", *SENSOR_COLUMNS]
 
-    # Select the measurements used for prediction.
     X = data[feature_columns].copy()
 
-    # Convert product types into numeric columns.
+    # Convert product types into numeric columns for the model.
     X = pd.get_dummies(X, columns=["Type"], dtype=int)
 
-    # Separate the machine failure labels.
+    # Store the actual failure labels separately from the inputs.
     y = data["Machine failure"].copy()
 
     return X, y
@@ -110,12 +113,17 @@ def prepare_machine_input(
     Returns:
         A DataFrame with the correct features and column order.
     """
+    # Add a temporary failure label so the existing validation can be reused.
     validated_data = machine_data.assign(**{"Machine failure": 0})
 
+    # Check the entered machine measurements for invalid values.
     validate_data(validated_data)
 
+    # Convert the machine measurements into the model's input format.
     machine_features, _ = prepare_features(validated_data)
 
+    # Match the columns and their order to the original training data.
+    # Fill missing product type columns with zero.
     return machine_features.reindex(
         columns=feature_columns,
         fill_value=0,
@@ -134,11 +142,13 @@ def summarize_dataset(
         A dictionary containing dataset counts, failure rate,
         and average sensor measurements.
     """
+    # Calculate the average value of each sensor measurement.
     sensor_averages = {
         column: float(data[column].mean())
         for column in SENSOR_COLUMNS
     }
 
+    # Calculate the total records, failures, and overall failure percentage.
     return {
         "total_records": len(data),
         "total_failures": int(data["Machine failure"].sum()),
@@ -160,13 +170,16 @@ def get_range_warnings(
     Returns:
         A list of warnings for measurements outside observed ranges.
     """
+    # Store warning messages for unusual sensor measurements.
     warnings = []
 
+    # Compare each entered measurement with the dataset's observed range.
     for column in SENSOR_COLUMNS:
         value = float(machine_data[column].iloc[0])
         minimum = float(reference_data[column].min())
         maximum = float(reference_data[column].max())
 
+        # Warn the user when a measurement is outside the observed range.
         if value < minimum or value > maximum:
             warnings.append(
                 f"{column}: {value:g} is outside the observed "

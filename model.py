@@ -2,7 +2,6 @@
 
 import pandas as pd
 import numpy as np
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
@@ -27,6 +26,8 @@ def train_model(
     Returns:
         The trained classifier, testing features, and testing labels.
     """
+    # Split the data into 80 percent training and 20 percent testing.
+    # Stratification keeps the proportion of failures similar in both sets.
     X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
@@ -35,12 +36,15 @@ def train_model(
         stratify=y,
     )
 
+    # Create a Random Forest with 100 trees.
+    # Balanced class weights help account for the smaller number of failures.
     model = RandomForestClassifier(
         n_estimators=100,
         random_state=42,
         class_weight="balanced",
     )
 
+    # Train the model using the training data.
     model.fit(X_train, y_train)
 
     return model, X_test, y_test
@@ -59,6 +63,8 @@ def evaluate_model(
     Returns:
         A dictionary containing classification metrics.
     """
+    # Compare the predictions with the actual failure labels.
+    # Multiple metrics are used because machine failures are uncommon.
     results = {
         "accuracy": accuracy_score(y_test, predictions),
         "precision": precision_score(y_test, predictions, zero_division=0),
@@ -85,11 +91,13 @@ def get_feature_importance(
     Returns:
         Feature importance scores sorted from highest to lowest.
     """
+    # Match each feature with its importance score from the trained model.
     importance = pd.Series(
         model.feature_importances_,
         index=X.columns,
     )
 
+    # Sort the features from most important to least important.
     return importance.sort_values(ascending=False)
 
 
@@ -106,9 +114,14 @@ def predict_failure(
     Returns:
         The predicted condition and estimated failure probability.
     """
+    # Predict the machine condition using the entered measurements.
+    # A result of 0 means normal operation and 1 means potential failure.
     prediction = int(model.predict(machine_features)[0])
 
+    # Find the position of the failure class in the model output.
     failure_index = list(model.classes_).index(1)
+
+    # Get the model's estimated probability of machine failure.
     probability = float(
         model.predict_proba(machine_features)[0][failure_index]
     )
