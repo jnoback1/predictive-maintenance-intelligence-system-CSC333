@@ -158,4 +158,4 @@ The model uses a fixed random seed to make training more reproducible. Using the
 
 I included the source code, dataset, dependency files, and README in the repository so that another user can set up the application without needing files from my personal computer.
 
-For a more detailed explanation of the program, its modules, and technical design, see [README.md](README.md).
+For a more detailed explanation of the program, its modules, and technical design, see [README.md](../README.md).

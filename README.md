@@ -37,7 +37,8 @@ I used a procedural/functional approach and separated the application into Pytho
 ```text
 predictive-maintenance-intelligence-system-CSC333/
 ├── README.md
-├── INSTALL.md
+├── INSTALLATION_GUIDE/
+│   └── INSTALLATION.md
 ├── predictive_maintenance.ipynb
 ├── data_loader.py
 ├── model.py
@@ -46,17 +47,19 @@ predictive-maintenance-intelligence-system-CSC333/
 ├── pyproject.toml
 ├── uv.lock
 ├── PredictiveMaintenanceUpdated.drawio.png
-├── PredictiveMaintenance.drawio.png
 ├── docs/
 │   ├── index.html
 │   ├── data_loader.html
 │   ├── model.html
 │   ├── visualizations.html
 │   └── search.js
-└── tests/
-    ├── test_data_loader.py
-    ├── test_model.py
-    └── test_visualizations.py
+├── tests/
+│   ├── test_data_loader.py
+│   ├── test_model.py
+│   └── test_visualizations.py
+└── unused/
+    └── old_content/
+        └── PredictiveMaintenance.drawio.png
 ```
 
 The `.venv` folder and Python cache files are excluded from GitHub using `.gitignore`.
@@ -98,7 +101,7 @@ The tool validates the inputs, prepares them in the same format used for trainin
 
 ## Installation and Setup
 
-For detailed setup instructions and troubleshooting, see [INSTALL.md](INSTALL.md).
+For detailed setup instructions and troubleshooting, see [INSTALLATION.md](INSTALLATION_GUIDE/INSTALLATION.md).
 
 Before starting, install **Python 3.12**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and an environment that can run Jupyter Notebooks. I used [Visual Studio Code](https://code.visualstudio.com/) with the Microsoft Python and Jupyter extensions. Git is needed only if cloning the repository rather than downloading the ZIP file.
 
